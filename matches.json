@@ -1,14 +1,6 @@
 {
- "updated": "2026-11-25T13:11:17.249Z",
+ "updated": "2026-11-30T22:42:03.701Z",
  "next": [
-  {
-   "date": "2026-11-30",
-   "time": "20:00",
-   "opp": "Universitatea Craiova",
-   "home": false,
-   "round": "Etapa 17",
-   "comp": "SUPERLIGA"
-  },
   {
    "date": "2026-12-07",
    "time": "20:00",
@@ -116,6 +108,16 @@
  ],
  "last": [
   {
+   "date": "2026-11-30",
+   "time": "20:00",
+   "opp": "Universitatea Craiova",
+   "home": false,
+   "round": "Etapa 17",
+   "comp": "SUPERLIGA",
+   "us": 1,
+   "them": 3
+  },
+  {
    "date": "2026-11-21",
    "time": "20:30",
    "opp": "Petrolul Ploiești",
@@ -203,16 +205,6 @@
    "round": "Etapa 8",
    "comp": "SUPERLIGA",
    "us": 2,
-   "them": 1
-  },
-  {
-   "date": "2026-08-29",
-   "time": "21:30",
-   "opp": "Corvinul Hunedoara",
-   "home": false,
-   "round": "Etapa 7",
-   "comp": "SUPERLIGA",
-   "us": 1,
    "them": 1
   }
  ]
