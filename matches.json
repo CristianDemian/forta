@@ -1,14 +1,6 @@
 {
- "updated": "2026-12-02T11:56:26.756Z",
+ "updated": "2026-12-07T21:27:03.632Z",
  "next": [
-  {
-   "date": "2026-12-07",
-   "time": "20:00",
-   "opp": "Oțelul Galați",
-   "home": true,
-   "round": "Etapa 18",
-   "comp": "SUPERLIGA"
-  },
   {
    "date": "2026-12-13",
    "time": "17:45",
@@ -108,6 +100,16 @@
  ],
  "last": [
   {
+   "date": "2026-12-07",
+   "time": "20:00",
+   "opp": "Oțelul Galați",
+   "home": true,
+   "round": "Etapa 18",
+   "comp": "SUPERLIGA",
+   "us": 3,
+   "them": 0
+  },
+  {
    "date": "2026-11-30",
    "time": "20:00",
    "opp": "Universitatea Craiova",
@@ -195,16 +197,6 @@
    "round": "Etapa 9",
    "comp": "SUPERLIGA",
    "us": 3,
-   "them": 1
-  },
-  {
-   "date": "2026-09-05",
-   "time": "20:30",
-   "opp": "FCSB",
-   "home": true,
-   "round": "Etapa 8",
-   "comp": "SUPERLIGA",
-   "us": 2,
    "them": 1
   }
  ]
