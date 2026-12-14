@@ -2740,10 +2740,10 @@ const Push = (() => {
   }
 
   async function api(path, opt = {}) {
-    const r = await fetch('https://api.github.com/repos/' + CFG.repo + path, {
-      ...opt, headers: { Authorization: 'Bearer ' + P.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
+    const r = await fetch('https://api.github.com/repos/' + CFG.repo + path + (opt.method ? '' : (path.includes('?') ? '&' : '?') + 't=' + Date.now()), {
+      cache: 'no-store', ...opt, headers: { Authorization: 'Bearer ' + P.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }
     });
-    if (!r.ok && r.status !== 404) throw new Error(r.status === 401 ? 'Cheia GitHub nu e validă sau a expirat.' : r.status === 403 ? 'Cheia GitHub nu are permisiunile necesare.' : 'GitHub a răspuns cu eroarea ' + r.status + '.');
+    if (!r.ok && r.status !== 404 && !(opt.ok409 && r.status === 409)) throw new Error(r.status === 401 ? 'Cheia GitHub nu e validă sau a expirat.' : r.status === 403 ? 'Cheia GitHub nu are permisiunile necesare.' : 'GitHub a răspuns cu eroarea ' + r.status + '.');
     return r;
   }
   function payload() {
@@ -2765,9 +2765,14 @@ const Push = (() => {
     if (!force && hash === P.hash) return;
     try {
       const enc = await encrypt(body);
-      const cur = await api('/contents/config.enc.json?ref=' + CFG.branch);
-      const sha = cur.status === 200 ? (await cur.json()).sha : undefined;
-      const r = await api('/contents/config.enc.json', { method: 'PUT', body: JSON.stringify({ message: 'Actualizare suplimente', branch: CFG.branch, sha, content: btoa(JSON.stringify(enc)) }) });
+      /* GitHub modifică des ramura (mementouri, cronometru), deci la conflict (409) reîncercăm cu versiunea nouă */
+      let r;
+      for (let k = 0; k < 4; k++) {
+        const cur = await api('/contents/config.enc.json?ref=' + CFG.branch);
+        const sha = cur.status === 200 ? (await cur.json()).sha : undefined;
+        r = await api('/contents/config.enc.json', { method: 'PUT', ok409: k < 3, body: JSON.stringify({ message: 'Actualizare suplimente', branch: CFG.branch, sha, content: btoa(JSON.stringify(enc)) }) });
+        if (r.status !== 409) break; await new Promise(ok => setTimeout(ok, 1200));
+      }
       if (r.status === 404) throw new Error('Nu găsesc depozitul. Verifică dacă cheia are acces la depozitul forta.');
       P.hash = hash; P.syncedAt = Date.now(); P.err = ''; keep();
     } catch (e) { P.err = e.message || 'Sincronizarea nu a reușit. Verifică internetul.'; keep(); }
