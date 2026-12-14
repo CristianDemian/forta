@@ -2780,6 +2780,9 @@ const Push = (() => {
   }
   window.onSaved = () => { clearTimeout(syncT); syncT = setTimeout(() => sync(false), 1500); };
   if (P.token && P.sub) setTimeout(() => sync(false), 2000);
+  setTimeout(async () => { try { if (!P.sub || !('serviceWorker' in navigator) || Notification.permission !== 'granted') return; const reg = await navigator.serviceWorker.ready, cur = await reg.pushManager.getSubscription();
+    const fresh = cur || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(CFG.vapid) });
+    if (fresh.endpoint !== P.sub.endpoint) { P.sub = fresh.toJSON(); P.hash = ''; keep(); sync(true); } } catch (e) { } }, 3000);
 
   function card() {
     if (!standalone()) return `<div class="notice"><strong><span class="state-dot"></span>Pasul 1: pune aplicația pe ecranul principal</strong>
@@ -2803,7 +2806,7 @@ const Push = (() => {
     const ok = !P.err && P.syncedAt;
     return `<div class="notice"><strong><span class="state-dot ${ok ? 'on' : ''}"></span>${ok ? 'Notificările sunt active' : 'Notificările așteaptă sincronizarea'}</strong>
       <p>${ok ? `Primești un memento la ora fiecărui supliment activ. Poate întârzia uneori câteva minute. Lista a fost trimisă ultima dată ${new Date(P.syncedAt).toLocaleString('ro-RO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.` : esc(P.err || 'Se trimite lista...')}</p>
-      <div class="chips"><button class="btn btn-ghost" data-push="test">Trimite un test</button><button class="btn btn-ghost" data-push="sync">Trimite lista din nou</button></div></div>`;
+      <div class="chips"><button class="btn btn-ghost" data-push="test">Trimite un test</button><button class="btn btn-ghost" data-push="sync">Trimite lista din nou</button></div><button class="link" data-push="reset" style="margin-top:8px">Nu-ți vin notificările? Reactivează-le</button></div>`;
   }
 
   async function action(kind) {
@@ -2814,6 +2817,15 @@ const Push = (() => {
         const reg = await navigator.serviceWorker.ready;
         const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(CFG.vapid) });
         P.sub = sub.toJSON(); P.hash = ''; keep(); sync(true); render();
+      } else if (kind === 'reset') {
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') { toast('Notificările sunt oprite pentru Forța. Pornește-le din Configurări → Notificări → Forța.'); return; }
+        const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription();
+        if (old) { try { await old.unsubscribe(); } catch (e) { } }
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(CFG.vapid) });
+        P.sub = sub.toJSON(); P.hash = ''; P.err = ''; keep(); await sync(true);
+        if (!P.err) { await api('/actions/workflows/remind.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { test: '1' } }) }); toast('Gata, abonament nou. Vine o notificare de test în 1-2 minute.'); }
+        render();
       } else if (kind === 'token') {
         const v = ($('#gh-token').value || '').trim();
         if (!/^(github_pat_|ghp_)/.test(v)) { toast('Codul trebuie să înceapă cu github_pat_. Copiază-l din nou.'); return; }
