@@ -1,14 +1,6 @@
 {
- "updated": "2026-12-13T21:12:04.027Z",
+ "updated": "2026-12-20T22:41:24.516Z",
  "next": [
-  {
-   "date": "2026-12-20",
-   "time": "20:00",
-   "opp": "Rapid București",
-   "home": true,
-   "round": "Etapa 20",
-   "comp": "SUPERLIGA"
-  },
   {
    "date": "2027-01-16",
    "time": "",
@@ -91,6 +83,16 @@
   }
  ],
  "last": [
+  {
+   "date": "2026-12-20",
+   "time": "20:00",
+   "opp": "Rapid București",
+   "home": true,
+   "round": "Etapa 20",
+   "comp": "SUPERLIGA",
+   "us": 1,
+   "them": 2
+  },
   {
    "date": "2026-12-13",
    "time": "17:45",
@@ -179,16 +181,6 @@
    "round": "Etapa 11",
    "comp": "SUPERLIGA",
    "us": 2,
-   "them": 0
-  },
-  {
-   "date": "2026-09-20",
-   "time": "20:30",
-   "opp": "Farul Constanța",
-   "home": true,
-   "round": "Etapa 10",
-   "comp": "SUPERLIGA",
-   "us": 4,
    "them": 0
   }
  ]
